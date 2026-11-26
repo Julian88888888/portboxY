@@ -115,9 +115,17 @@ export const sendGuestBookingMessage = async (bookingId, email, body) => {
 
 /**
  * Unread chat summary for logged-in user
- * { total, incoming_total, outgoing_total, by_booking: { [id]: count } }
+ * { total, incoming_total, outgoing_total, by_booking, opened_booking_ids }
  */
 export const getUnreadSummary = async () => {
+  const empty = {
+    total: 0,
+    incoming_total: 0,
+    outgoing_total: 0,
+    by_booking: {},
+    opened_booking_ids: [],
+    has_messages_by_booking: {}
+  };
   try {
     const headers = await getAuthHeaders();
     // Merged into GET /bookings?unread_summary=1 (Hobby serverless function limit)
@@ -130,19 +138,22 @@ export const getUnreadSummary = async () => {
       return {
         success: false,
         error: data.message || data.error || 'Failed to get unread summary',
-        data: { total: 0, incoming_total: 0, outgoing_total: 0, by_booking: {} }
+        data: empty
       };
     }
     return {
       success: true,
-      data: data.data || { total: 0, incoming_total: 0, outgoing_total: 0, by_booking: {} }
+      data: {
+        ...empty,
+        ...(data.data || {})
+      }
     };
   } catch (error) {
     console.error('Error getting unread summary:', error);
     return {
       success: false,
       error: error.message || 'Failed to get unread summary',
-      data: { total: 0, incoming_total: 0, outgoing_total: 0, by_booking: {} }
+      data: empty
     };
   }
 };

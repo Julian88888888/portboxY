@@ -3,7 +3,14 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../contexts/AuthContext';
 import { getUnreadSummary } from '../services/bookingsService';
 
-const EMPTY = { total: 0, incoming_total: 0, outgoing_total: 0, by_booking: {} };
+const EMPTY = {
+  total: 0,
+  incoming_total: 0,
+  outgoing_total: 0,
+  by_booking: {},
+  opened_booking_ids: [],
+  has_messages_by_booking: {},
+};
 
 export const BOOKING_UNREAD_QUERY_KEY = ['bookingUnread'];
 

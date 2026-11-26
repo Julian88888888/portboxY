@@ -626,7 +626,14 @@ const getUnreadSummary = async (req, res) => {
     if (allIds.length === 0) {
       return res.json({
         success: true,
-        data: { total: 0, incoming_total: 0, outgoing_total: 0, by_booking: {} }
+        data: {
+          total: 0,
+          incoming_total: 0,
+          outgoing_total: 0,
+          by_booking: {},
+          opened_booking_ids: [],
+          has_messages_by_booking: {}
+        }
       });
     }
 
@@ -649,22 +656,27 @@ const getUnreadSummary = async (req, res) => {
     if (readsError) throw readsError;
 
     const readMap = {};
+    const openedSet = new Set();
     for (const r of reads || []) {
       if (r.reader_type === 'model' && r.reader_key === userId) {
         readMap[`${r.booking_id}:model`] = r.last_read_at;
+        openedSet.add(r.booking_id);
       }
       if (r.reader_type === 'client' && userEmail && r.reader_key === userEmail) {
         readMap[`${r.booking_id}:client`] = r.last_read_at;
+        openedSet.add(r.booking_id);
       }
     }
 
     const incomingSet = new Set(incomingIds);
     const outgoingSet = new Set(outgoingIds);
     const by_booking = {};
+    const has_messages_by_booking = {};
     let incoming_total = 0;
     let outgoing_total = 0;
 
     for (const msg of messages || []) {
+      has_messages_by_booking[msg.booking_id] = true;
       if (incomingSet.has(msg.booking_id) && msg.sender_type === 'client') {
         const lastRead = readMap[`${msg.booking_id}:model`];
         if (!lastRead || new Date(msg.created_at) > new Date(lastRead)) {
@@ -687,7 +699,9 @@ const getUnreadSummary = async (req, res) => {
         total: incoming_total + outgoing_total,
         incoming_total,
         outgoing_total,
-        by_booking
+        by_booking,
+        opened_booking_ids: [...openedSet],
+        has_messages_by_booking
       }
     });
   } catch (error) {

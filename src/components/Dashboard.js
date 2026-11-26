@@ -146,6 +146,37 @@ const SHOW_INCOMING_BOOKING_EMAIL_BUTTON = false;
 
 const BOOKINGS_PAGE_SIZE = 5;
 
+/**
+ * Incoming status chip:
+ * - NEW = new booking with no messages yet (hides after open)
+ * - Unread messages use envelope icon separately (UnreadBadge)
+ */
+function getIncomingBookingStatusBadge(booking, isOpened, hasMessages) {
+  const status = String(booking?.status || 'pending').toLowerCase();
+  if (!hasMessages && !isOpened) {
+    return {
+      label: 'NEW',
+      backgroundColor: '#fff8e1',
+      color: '#f57c00',
+    };
+  }
+  if (status === 'pending') return null;
+  if (status === 'accepted') {
+    return { label: 'ACCEPTED', backgroundColor: '#e8f5e9', color: '#2e7d32' };
+  }
+  if (status === 'rejected') {
+    return { label: 'REJECTED', backgroundColor: '#ffebee', color: '#c62828' };
+  }
+  if (status === 'completed') {
+    return { label: 'COMPLETED', backgroundColor: '#e3f2fd', color: '#1565c0' };
+  }
+  return {
+    label: status.toUpperCase(),
+    backgroundColor: '#fff8e1',
+    color: '#f57c00',
+  };
+}
+
 function BookingsPaginationFooter({ page, total, onPageChange, alignEnd }) {
   if (total <= BOOKINGS_PAGE_SIZE) return null;
   const totalPages = Math.ceil(total / BOOKINGS_PAGE_SIZE);
@@ -257,8 +288,23 @@ export default function Dashboard({ activeTab: propActiveTab, onTabChange }) {
   const [selectedBookingForChat, setSelectedBookingForChat] = useState(null);
   const { data: bookingUnread } = useBookingUnread();
   const unreadByBooking = bookingUnread?.by_booking || {};
+  const hasMessagesByBooking = bookingUnread?.has_messages_by_booking || {};
   const unreadIncomingTotal = bookingUnread?.incoming_total || 0;
   const unreadOutgoingTotal = bookingUnread?.outgoing_total || 0;
+  const openedBookingIdsFromServer = bookingUnread?.opened_booking_ids || [];
+  const [locallyOpenedBookingIds, setLocallyOpenedBookingIds] = useState(() => new Set());
+  const isBookingOpened = (bookingId) =>
+    locallyOpenedBookingIds.has(bookingId) || openedBookingIdsFromServer.includes(bookingId);
+  const bookingHasMessages = (bookingId) => !!hasMessagesByBooking[bookingId];
+  const markBookingOpenedLocally = (bookingId) => {
+    if (!bookingId) return;
+    setLocallyOpenedBookingIds((prev) => {
+      if (prev.has(bookingId)) return prev;
+      const next = new Set(prev);
+      next.add(bookingId);
+      return next;
+    });
+  };
   const [outgoingBookingsPage, setOutgoingBookingsPage] = useState(1);
   const [incomingBookingsPage, setIncomingBookingsPage] = useState(1);
   /** Mobile-only: which bookings list is visible ('outgoing' | 'incoming') */
@@ -1567,7 +1613,7 @@ export default function Dashboard({ activeTab: propActiveTab, onTabChange }) {
                             <div className="stat_value">{formatIndustryLabel(formData.industry)}</div>
                           </div>
                           <div className="stat_item">
-                            <div className="stat_label">STATUS</div>
+                            <div className="stat_label">SKILL</div>
                             <div className="stat_value">{formatSkillLevelLabel(formData.status) || '—'}</div>
                           </div>
                           <div className="stat_item">
@@ -1605,7 +1651,7 @@ export default function Dashboard({ activeTab: propActiveTab, onTabChange }) {
                             </option>
                           ))}
                         </select>
-                        <label htmlFor="skillLevel" style={{fontSize: '12px', fontWeight: '500', marginBottom: '4px', display: 'block'}}>Status</label>
+                        <label htmlFor="skillLevel" style={{fontSize: '12px', fontWeight: '500', marginBottom: '4px', display: 'block'}}>Skill</label>
                         <select 
                           id="skillLevel" 
                           name="status" 
@@ -2738,6 +2784,31 @@ export default function Dashboard({ activeTab: propActiveTab, onTabChange }) {
                                     <div
                                       key={b.id}
                                       className="dashboard-booking-card-outgoing"
+                                      role="button"
+                                      tabIndex={0}
+                                      onClick={() => {
+                                        markBookingOpenedLocally(b.id);
+                                        setSelectedBookingForChat({
+                                          id: b.id,
+                                          name: b.model_display_name || b.model_username || 'Model',
+                                          email: b.model_email || b.email || '',
+                                          asClient: true,
+                                          clientEmail: user?.email || '',
+                                          job_type: b.job_type,
+                                          dates: b.dates,
+                                          location: b.location,
+                                          pay_rate: b.pay_rate,
+                                          details: b.details,
+                                          created_at: b.created_at
+                                        });
+                                        setBookingChatOpen(true);
+                                      }}
+                                      onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === ' ') {
+                                          e.preventDefault();
+                                          e.currentTarget.click();
+                                        }
+                                      }}
                                       style={{
                                         padding: '16px',
                                         marginBottom: '12px',
@@ -2751,13 +2822,14 @@ export default function Dashboard({ activeTab: propActiveTab, onTabChange }) {
                                         gap: '12px',
                                         width: '100%',
                                         maxWidth: '100%',
-                                        boxSizing: 'border-box'
+                                        boxSizing: 'border-box',
+                                        cursor: 'pointer'
                                       }}
                                     >
                                       <div className="dashboard-booking-card-details dashboard-booking-card-details--outgoing" style={{ flex: 1, minWidth: 0, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 24px', alignContent: 'start' }}>
-                                        <div style={{ marginBottom: '4px', gridColumn: '1 / -1' }}>
+                                        <div style={{ marginBottom: '4px', gridColumn: '1 / -1', display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
                                           <strong>{b.model_display_name || b.model_username || 'Model'}</strong>
-                                          <span style={{ color: '#666', marginLeft: '8px', fontSize: '14px' }}>
+                                          <span style={{ color: '#666', fontSize: '14px' }}>
                                             {new Date(b.created_at).toLocaleDateString(undefined, {
                                               year: 'numeric',
                                               month: 'short',
@@ -2802,7 +2874,9 @@ export default function Dashboard({ activeTab: propActiveTab, onTabChange }) {
                                         <button
                                           type="button"
                                           className="dashboard-booking-open-chat-btn"
-                                          onClick={() => {
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            markBookingOpenedLocally(b.id);
                                             setSelectedBookingForChat({
                                               id: b.id,
                                               name: b.model_display_name || b.model_username || 'Model',
@@ -2859,6 +2933,19 @@ export default function Dashboard({ activeTab: propActiveTab, onTabChange }) {
                                 <div 
                                   key={booking.id} 
                                   className="dashboard-booking-card-incoming"
+                                  role="button"
+                                  tabIndex={0}
+                                  onClick={() => {
+                                    markBookingOpenedLocally(booking.id);
+                                    setSelectedBookingForChat(booking);
+                                    setBookingChatOpen(true);
+                                  }}
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter' || e.key === ' ') {
+                                      e.preventDefault();
+                                      e.currentTarget.click();
+                                    }
+                                  }}
                                   style={{
                                     padding: '18px 20px',
                                     marginBottom: '14px',
@@ -2868,7 +2955,8 @@ export default function Dashboard({ activeTab: propActiveTab, onTabChange }) {
                                     boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
                                     width: '100%',
                                     maxWidth: '100%',
-                                    boxSizing: 'border-box'
+                                    boxSizing: 'border-box',
+                                    cursor: 'pointer'
                                   }}
                                 >
                                   <div className="dashboard-booking-card-incoming-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '14px', gap: '12px' }}>
@@ -2880,26 +2968,28 @@ export default function Dashboard({ activeTab: propActiveTab, onTabChange }) {
                                         {formatBookingClientHandle(booking)}
                                       </div>
                                     </div>
-                                    <span style={{ 
-                                      padding: '4px 10px', 
-                                      borderRadius: '6px',
-                                      fontSize: '11px',
-                                      fontWeight: '600',
-                                      letterSpacing: '0.02em',
-                                      flexShrink: 0,
-                                      backgroundColor: 
-                                        booking.status === 'accepted' ? '#e8f5e9' :
-                                        booking.status === 'rejected' ? '#ffebee' :
-                                        booking.status === 'completed' ? '#e3f2fd' :
-                                        '#fff8e1',
-                                      color: 
-                                        booking.status === 'accepted' ? '#2e7d32' :
-                                        booking.status === 'rejected' ? '#c62828' :
-                                        booking.status === 'completed' ? '#1565c0' :
-                                        '#f57c00'
-                                    }}>
-                                      {booking.status?.toUpperCase() || 'PENDING'}
-                                    </span>
+                                    {(() => {
+                                      const badge = getIncomingBookingStatusBadge(
+                                        booking,
+                                        isBookingOpened(booking.id),
+                                        bookingHasMessages(booking.id)
+                                      );
+                                      if (!badge) return null;
+                                      return (
+                                        <span style={{
+                                          padding: '4px 10px',
+                                          borderRadius: '6px',
+                                          fontSize: '11px',
+                                          fontWeight: '600',
+                                          letterSpacing: '0.02em',
+                                          flexShrink: 0,
+                                          backgroundColor: badge.backgroundColor,
+                                          color: badge.color
+                                        }}>
+                                          {badge.label}
+                                        </span>
+                                      );
+                                    })()}
                                   </div>
                                   <div className="dashboard-booking-card-details dashboard-booking-card-details--incoming" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px 20px', fontSize: '13px', color: '#4a4a4a', marginBottom: '10px' }}>
                                     {booking.job_type && <div><span style={{ color: '#888' }}>Job Type</span> · {booking.job_type}</div>}
@@ -2934,6 +3024,7 @@ export default function Dashboard({ activeTab: propActiveTab, onTabChange }) {
                                           href={`mailto:${encodeURIComponent(booking.email)}?subject=${encodeURIComponent('Re: Your booking request')}`}
                                           target="_blank"
                                           rel="noopener noreferrer"
+                                          onClick={(e) => e.stopPropagation()}
                                           style={{
                                             padding: '6px 14px',
                                             backgroundColor: 'transparent',
@@ -2951,7 +3042,10 @@ export default function Dashboard({ activeTab: propActiveTab, onTabChange }) {
                                       )}
                                       <span className="unread-badge-wrap">
                                         <button
-                                          onClick={() => {
+                                          type="button"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            markBookingOpenedLocally(booking.id);
                                             setSelectedBookingForChat(booking);
                                             setBookingChatOpen(true);
                                           }}
@@ -2971,7 +3065,9 @@ export default function Dashboard({ activeTab: propActiveTab, onTabChange }) {
                                         <UnreadBadge count={unreadByBooking[booking.id]} className="unread-badge--chat" />
                                       </span>
                                       <button
-                                        onClick={async () => {
+                                        type="button"
+                                        onClick={async (e) => {
+                                          e.stopPropagation();
                                           if (window.confirm('Are you sure you want to delete this booking?')) {
                                             const result = await deleteBooking(booking.id);
                                             if (result.success) {

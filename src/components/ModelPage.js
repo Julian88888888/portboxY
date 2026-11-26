@@ -357,7 +357,7 @@ export default function JobRequestPopup() {
     return listFilledSocialLinks(raw);
   };
 
-  // Check if Profile Stats (INDUSTRY, STATUS, MARKETS, NICHE) should be shown — profile owner only
+  // Check if Profile Stats (INDUSTRY, SKILL, MARKETS, NICHE) should be shown — profile owner only
   const shouldShowProfileStats = () => {
     if (profile?.show_profile_stats !== undefined) {
       return profile.show_profile_stats !== false;
@@ -876,7 +876,7 @@ export default function JobRequestPopup() {
               <div className="stat_descript">{formatIndustryLabel(getUserValue('industry', ''))}</div>
             </div>
             <div className="stat_item">
-              <div className="stat_title">STATUS</div>
+              <div className="stat_title">SKILL</div>
               <div className="stat_descript">{formatSkillLevelLabel(getUserValue('status', '')) || '—'}</div>
             </div>
             <div className="stat_item">
