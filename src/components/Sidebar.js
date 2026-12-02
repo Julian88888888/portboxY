@@ -3,7 +3,7 @@ import { NavLink, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useProfile } from '../hooks/useProfile';
 import { useBookingUnread } from '../hooks/useBookingUnread';
-import UnreadBadge from './UnreadBadge';
+import { UnreadMessagesBadge } from './BookingIndicators';
 import './Sidebar.css';
 
 const MOBILE_MAX = 767;
@@ -189,7 +189,7 @@ const Sidebar = ({ onToggle }) => {
                 <div className="nav-item-content">
                   <NavIcon>{icons.bookings}</NavIcon>
                   <span className="nav-text">Bookings</span>
-                  <UnreadBadge count={bookingsUnreadTotal} className="unread-badge--nav" />
+                  <UnreadMessagesBadge count={bookingsUnreadTotal} className="booking-indicator--nav" />
                 </div>
               </NavLink>
             </li>

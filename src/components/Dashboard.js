@@ -11,7 +11,7 @@ import { getBookings, getBookingsAsClient, deleteBooking, updateBooking, formatB
 import { useBookingUnread } from '../hooks/useBookingUnread';
 import ProfileSettings from './ProfileSettings';
 import BookingChatModal from './BookingChatModal';
-import UnreadBadge from './UnreadBadge';
+import { NewBookingBadge, UnreadMessagesBadge } from './BookingIndicators';
 import './Dashboard.css';
 import { MAX_IMAGE_SIZE_HINT, validateImageFileSize } from '../utils/imageUploadLimits';
 import { formatJobType, isModelJobType } from '../utils/formatJobType';
@@ -147,19 +147,13 @@ const SHOW_INCOMING_BOOKING_EMAIL_BUTTON = false;
 const BOOKINGS_PAGE_SIZE = 5;
 
 /**
- * Incoming status chip:
- * - NEW = new booking with no messages yet (hides after open)
- * - Unread messages use envelope icon separately (UnreadBadge)
+ * Incoming status chip (accepted/rejected/completed).
+ * New booking (camera) and unread messages (envelope) are separate icons.
  */
 function getIncomingBookingStatusBadge(booking, isOpened, hasMessages) {
   const status = String(booking?.status || 'pending').toLowerCase();
-  if (!hasMessages && !isOpened) {
-    return {
-      label: 'NEW',
-      backgroundColor: '#fff8e1',
-      color: '#f57c00',
-    };
-  }
+  // New booking without messages → camera icon (rendered separately)
+  if (!hasMessages && !isOpened) return null;
   if (status === 'pending') return null;
   if (status === 'accepted') {
     return { label: 'ACCEPTED', backgroundColor: '#e8f5e9', color: '#2e7d32' };
@@ -286,7 +280,7 @@ export default function Dashboard({ activeTab: propActiveTab, onTabChange }) {
   const [bookingsAsClientLoading, setBookingsAsClientLoading] = useState(false);
   const [bookingChatOpen, setBookingChatOpen] = useState(false);
   const [selectedBookingForChat, setSelectedBookingForChat] = useState(null);
-  const { data: bookingUnread } = useBookingUnread();
+  const { data: bookingUnread, isSuccess: bookingUnreadReady } = useBookingUnread();
   const unreadByBooking = bookingUnread?.by_booking || {};
   const hasMessagesByBooking = bookingUnread?.has_messages_by_booking || {};
   const unreadIncomingTotal = bookingUnread?.incoming_total || 0;
@@ -296,6 +290,25 @@ export default function Dashboard({ activeTab: propActiveTab, onTabChange }) {
   const isBookingOpened = (bookingId) =>
     locallyOpenedBookingIds.has(bookingId) || openedBookingIdsFromServer.includes(bookingId);
   const bookingHasMessages = (bookingId) => !!hasMessagesByBooking[bookingId];
+
+  /**
+   * Camera (new booking) appears when ALL are true:
+   * 1) unread summary finished loading (no flash before data)
+   * 2) Incoming booking
+   * 3) chat has 0 messages
+   * 4) user has not opened this booking yet
+   * Otherwise, if there are unread messages → envelope.
+   */
+  const isNewIncomingBooking = (bookingId) => {
+    if (!bookingUnreadReady) return false;
+    if ((Number(unreadByBooking[bookingId]) || 0) > 0) return false;
+    if (bookingHasMessages(bookingId)) return false;
+    if (isBookingOpened(bookingId)) return false;
+    return true;
+  };
+  const newIncomingCount = bookingUnreadReady
+    ? (bookings || []).filter((b) => isNewIncomingBooking(b.id)).length
+    : 0;
   const markBookingOpenedLocally = (bookingId) => {
     if (!bookingId) return;
     setLocallyOpenedBookingIds((prev) => {
@@ -2753,7 +2766,7 @@ export default function Dashboard({ activeTab: propActiveTab, onTabChange }) {
                               onClick={() => setMobileBookingsListTab('outgoing')}
                             >
                               <span>Outgoing</span>
-                              <UnreadBadge count={unreadOutgoingTotal} className="unread-badge--nav" />
+                              <UnreadMessagesBadge count={unreadOutgoingTotal} className="booking-indicator--nav" />
                             </button>
                             <button
                               type="button"
@@ -2763,7 +2776,8 @@ export default function Dashboard({ activeTab: propActiveTab, onTabChange }) {
                               onClick={() => setMobileBookingsListTab('incoming')}
                             >
                               <span>Incoming</span>
-                              <UnreadBadge count={unreadIncomingTotal} className="unread-badge--nav" />
+                              <NewBookingBadge count={newIncomingCount} className="booking-indicator--nav" />
+                              <UnreadMessagesBadge count={unreadIncomingTotal} className="booking-indicator--nav" />
                             </button>
                           </div>
 
@@ -2771,7 +2785,7 @@ export default function Dashboard({ activeTab: propActiveTab, onTabChange }) {
                             <div className="dashboard-bookings-panel dashboard-bookings-panel--outgoing" style={{ minWidth: 0, width: '100%', maxWidth: '100%' }}>
                               <h4 className="dashboard-bookings-panel-title" style={{ margin: '0 0 12px 0', fontSize: '16px', fontWeight: '600', textAlign: 'left', width: '100%', display: 'flex', alignItems: 'center' }}>
                                 Outgoing Bookings
-                                <UnreadBadge count={unreadOutgoingTotal} className="unread-badge--section" />
+                                <UnreadMessagesBadge count={unreadOutgoingTotal} className="booking-indicator--section" />
                               </h4>
                               <p className="dashboard-bookings-panel-desc" style={{ margin: '0 0 16px 0', color: '#666', fontSize: '14px' }}>Outgoing Bookings will appear here. - Open chat to see more and discuss details</p>
                               {bookingsAsClientLoading ? (
@@ -2904,7 +2918,7 @@ export default function Dashboard({ activeTab: propActiveTab, onTabChange }) {
                                         >
                                           Open chat
                                         </button>
-                                        <UnreadBadge count={unreadByBooking[b.id]} className="unread-badge--chat" />
+                                        <UnreadMessagesBadge count={unreadByBooking[b.id]} className="booking-indicator--chat" />
                                       </span>
                                     </div>
                                   ))}
@@ -2918,9 +2932,10 @@ export default function Dashboard({ activeTab: propActiveTab, onTabChange }) {
                             </div>
 
                             <div className="dashboard-bookings-panel dashboard-bookings-panel--incoming" style={{ minWidth: 0, width: '100%', maxWidth: '100%' }}>
-                              <h4 className="dashboard-bookings-incoming-title dashboard-bookings-panel-title" style={{ margin: '0 0 12px 0', fontSize: '16px', fontWeight: '600', textAlign: 'right', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
+                              <h4 className="dashboard-bookings-incoming-title dashboard-bookings-panel-title" style={{ margin: '0 0 12px 0', fontSize: '16px', fontWeight: '600', textAlign: 'right', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '4px' }}>
                                 Incoming Bookings
-                                <UnreadBadge count={unreadIncomingTotal} className="unread-badge--section" />
+                                <NewBookingBadge count={newIncomingCount} className="booking-indicator--section" />
+                                <UnreadMessagesBadge count={unreadIncomingTotal} className="booking-indicator--section" />
                               </h4>
                               <p className="dashboard-bookings-panel-desc" style={{ margin: '0 0 16px 0', color: '#666', fontSize: '14px', textAlign: 'right' }}>Incoming Bookings will appear here. - Open chat to see more and discuss details</p>
                               {bookingsLoading ? (
@@ -2968,28 +2983,29 @@ export default function Dashboard({ activeTab: propActiveTab, onTabChange }) {
                                         {formatBookingClientHandle(booking)}
                                       </div>
                                     </div>
-                                    {(() => {
-                                      const badge = getIncomingBookingStatusBadge(
-                                        booking,
-                                        isBookingOpened(booking.id),
-                                        bookingHasMessages(booking.id)
-                                      );
-                                      if (!badge) return null;
-                                      return (
-                                        <span style={{
-                                          padding: '4px 10px',
-                                          borderRadius: '6px',
-                                          fontSize: '11px',
-                                          fontWeight: '600',
-                                          letterSpacing: '0.02em',
-                                          flexShrink: 0,
-                                          backgroundColor: badge.backgroundColor,
-                                          color: badge.color
-                                        }}>
-                                          {badge.label}
-                                        </span>
-                                      );
-                                    })()}
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+                                      {(() => {
+                                        const badge = getIncomingBookingStatusBadge(
+                                          booking,
+                                          isBookingOpened(booking.id),
+                                          bookingHasMessages(booking.id)
+                                        );
+                                        if (!badge) return null;
+                                        return (
+                                          <span style={{
+                                            padding: '4px 10px',
+                                            borderRadius: '6px',
+                                            fontSize: '11px',
+                                            fontWeight: '600',
+                                            letterSpacing: '0.02em',
+                                            backgroundColor: badge.backgroundColor,
+                                            color: badge.color
+                                          }}>
+                                            {badge.label}
+                                          </span>
+                                        );
+                                      })()}
+                                    </div>
                                   </div>
                                   <div className="dashboard-booking-card-details dashboard-booking-card-details--incoming" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px 20px', fontSize: '13px', color: '#4a4a4a', marginBottom: '10px' }}>
                                     {booking.job_type && <div><span style={{ color: '#888' }}>Job Type</span> · {booking.job_type}</div>}
@@ -3062,7 +3078,11 @@ export default function Dashboard({ activeTab: propActiveTab, onTabChange }) {
                                         >
                                           Chat
                                         </button>
-                                        <UnreadBadge count={unreadByBooking[booking.id]} className="unread-badge--chat" />
+                                        {isNewIncomingBooking(booking.id) ? (
+                                          <NewBookingBadge className="booking-indicator--chat" />
+                                        ) : (
+                                          <UnreadMessagesBadge count={unreadByBooking[booking.id]} className="booking-indicator--chat" />
+                                        )}
                                       </span>
                                       <button
                                         type="button"
