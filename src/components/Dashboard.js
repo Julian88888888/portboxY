@@ -166,8 +166,8 @@ function getIncomingBookingStatusBadge(booking, isOpened, hasMessages) {
   }
   return {
     label: status.toUpperCase(),
-    backgroundColor: '#fff8e1',
-    color: '#f57c00',
+    backgroundColor: '#e8f5e9',
+    color: '#2e7d32',
   };
 }
 
@@ -3079,7 +3079,7 @@ export default function Dashboard({ activeTab: propActiveTab, onTabChange }) {
                                           Chat
                                         </button>
                                         {isNewIncomingBooking(booking.id) ? (
-                                          <NewBookingBadge className="booking-indicator--chat" />
+                                          <NewBookingBadge className="booking-indicator--chat" showLabel />
                                         ) : (
                                           <UnreadMessagesBadge count={unreadByBooking[booking.id]} className="booking-indicator--chat" />
                                         )}

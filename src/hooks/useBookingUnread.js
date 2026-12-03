@@ -10,6 +10,7 @@ const EMPTY = {
   by_booking: {},
   opened_booking_ids: [],
   has_messages_by_booking: {},
+  new_incoming_total: 0,
 };
 
 export const BOOKING_UNREAD_QUERY_KEY = ['bookingUnread'];

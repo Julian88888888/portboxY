@@ -632,7 +632,8 @@ const getUnreadSummary = async (req, res) => {
           outgoing_total: 0,
           by_booking: {},
           opened_booking_ids: [],
-          has_messages_by_booking: {}
+          has_messages_by_booking: {},
+          new_incoming_total: 0
         }
       });
     }
@@ -693,6 +694,10 @@ const getUnreadSummary = async (req, res) => {
       }
     }
 
+    const new_incoming_total = incomingIds.filter(
+      (id) => !has_messages_by_booking[id] && !openedSet.has(id)
+    ).length;
+
     res.json({
       success: true,
       data: {
@@ -701,7 +706,8 @@ const getUnreadSummary = async (req, res) => {
         outgoing_total,
         by_booking,
         opened_booking_ids: [...openedSet],
-        has_messages_by_booking
+        has_messages_by_booking,
+        new_incoming_total
       }
     });
   } catch (error) {

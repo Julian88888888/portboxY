@@ -25,11 +25,25 @@
   line-height: 1;
 }
 
-/* New booking (no messages) — camera */
+.booking-indicator__label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+/* New booking (no messages) — camera, green */
 .booking-indicator--camera {
-  background: #fff8e1;
-  color: #f57c00;
-  border: 1px solid rgba(245, 124, 0, 0.35);
+  background: #e8f5e9;
+  color: #2e7d32;
+  border: 1px solid rgba(46, 125, 50, 0.35);
+}
+
+.booking-indicator--with-label {
+  min-width: auto;
+  height: 22px;
+  padding: 0 8px;
+  gap: 4px;
 }
 
 /* Unread messages — envelope */
@@ -62,6 +76,14 @@
   min-width: 20px;
   height: 18px;
   padding: 0 5px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+.booking-indicator--chat.booking-indicator--with-label {
+  top: -8px;
+  right: -10px;
+  height: 20px;
+  padding: 0 7px;
   box-shadow: 0 0 0 2px #fff;
 }
 

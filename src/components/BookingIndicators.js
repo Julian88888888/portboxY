@@ -36,19 +36,24 @@ const EnvelopeIcon = ({ size = 12 }) => (
   </svg>
 );
 
-/** New incoming booking with no messages yet (camera). Optional count for tabs. */
-export function NewBookingBadge({ className = '', count }) {
-  const label = count != null ? formatUnreadCount(count) : '';
-  if (count != null && !label) return null;
+/**
+ * New incoming booking badge (camera).
+ * - count: show number (sidebar / tabs)
+ * - showLabel: also show "NEW" text (cards)
+ */
+export function NewBookingBadge({ className = '', count, showLabel = false }) {
+  const countLabel = count != null ? formatUnreadCount(count) : '';
+  if (count != null && !countLabel) return null;
 
   return (
     <span
-      className={`booking-indicator booking-indicator--camera ${className}`.trim()}
-      title={label ? `${label} new bookings` : 'New booking'}
-      aria-label={label ? `${label} new bookings` : 'New booking'}
+      className={`booking-indicator booking-indicator--camera ${showLabel ? 'booking-indicator--with-label' : ''} ${className}`.trim()}
+      title={countLabel ? `${countLabel} new bookings` : 'New booking'}
+      aria-label={countLabel ? `${countLabel} new bookings` : 'New booking'}
     >
       <CameraIcon />
-      {label ? <span className="booking-indicator__count">{label}</span> : null}
+      {showLabel ? <span className="booking-indicator__label">NEW</span> : null}
+      {countLabel ? <span className="booking-indicator__count">{countLabel}</span> : null}
     </span>
   );
 }

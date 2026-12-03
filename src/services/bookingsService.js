@@ -124,7 +124,8 @@ export const getUnreadSummary = async () => {
     outgoing_total: 0,
     by_booking: {},
     opened_booking_ids: [],
-    has_messages_by_booking: {}
+    has_messages_by_booking: {},
+    new_incoming_total: 0
   };
   try {
     const headers = await getAuthHeaders();

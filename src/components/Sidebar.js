@@ -3,7 +3,7 @@ import { NavLink, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useProfile } from '../hooks/useProfile';
 import { useBookingUnread } from '../hooks/useBookingUnread';
-import { UnreadMessagesBadge } from './BookingIndicators';
+import { NewBookingBadge, UnreadMessagesBadge } from './BookingIndicators';
 import './Sidebar.css';
 
 const MOBILE_MAX = 767;
@@ -50,8 +50,9 @@ const icons = {
 const Sidebar = ({ onToggle }) => {
   const { logout, user } = useAuth();
   const { data: profile } = useProfile();
-  const { data: unread } = useBookingUnread();
+  const { data: unread, isSuccess: unreadReady } = useBookingUnread();
   const bookingsUnreadTotal = unread?.total || 0;
+  const newIncomingTotal = unreadReady ? (unread?.new_incoming_total || 0) : 0;
   const [isOpen, setIsOpen] = useState(true);
   const [isMobile, setIsMobile] = useState(
     () => typeof window !== 'undefined' && window.innerWidth <= MOBILE_MAX
@@ -189,6 +190,7 @@ const Sidebar = ({ onToggle }) => {
                 <div className="nav-item-content">
                   <NavIcon>{icons.bookings}</NavIcon>
                   <span className="nav-text">Bookings</span>
+                  <NewBookingBadge count={newIncomingTotal} className="booking-indicator--nav" />
                   <UnreadMessagesBadge count={bookingsUnreadTotal} className="booking-indicator--nav" />
                 </div>
               </NavLink>
