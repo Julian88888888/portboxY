@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
+import { FaExternalLinkAlt } from 'react-icons/fa';
 import { useAuth } from '../contexts/AuthContext';
 import { useProfile } from '../hooks/useProfile';
 import { getAvatarUrl, getHeaderUrl, upsertProfile } from '../services/profileService';
@@ -1319,8 +1320,19 @@ export default function Dashboard({ activeTab: propActiveTab, onTabChange }) {
   return (
     <div className="section full_sec dashboard-profile-page">
       <div className="w-layout-hflex mainheader">
-        <div className="headerbar" style={{ justifyContent: 'flex-start' }}>
-          <Link to={myPublicPagePath} className="w-inline-block" title="View public page">
+        <div className="headerbar" style={{ justifyContent: 'center' }}>
+          <Link
+            to={myPublicPagePath}
+            className="w-inline-block"
+            title="View your public page"
+            aria-label="View your public page"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '10px',
+              textDecoration: 'none'
+            }}
+          >
             <img 
               src={getProfileImage()} 
               loading="lazy" 
@@ -1329,6 +1341,12 @@ export default function Dashboard({ activeTab: propActiveTab, onTabChange }) {
               onError={(e) => {
                 e.target.src = '/images/default-avatar.svg';
               }}
+            />
+            <FaExternalLinkAlt
+              size={16}
+              color="#783FF3"
+              aria-hidden="true"
+              style={{ flexShrink: 0 }}
             />
           </Link>
         </div>
@@ -1344,7 +1362,7 @@ export default function Dashboard({ activeTab: propActiveTab, onTabChange }) {
                 <div className="w-layout-vflex flex-block-8">
                   {/* Profile Settings */}
                   <div className="settingssection">
-                    <h3 style={{ textAlign: 'left', margin: '0 0 24px' }}>Profile Settings</h3>
+                    <h3 style={{ textAlign: 'center', margin: '0 0 24px' }}>Profile Settings</h3>
                     <div className="text_wrapper text_align_center" style={{ width: '100%' }}>
                       <div className="flex_wrapper flex_center" style={{ justifyContent: 'center' }}>
                         <h3 style={{ margin: 0 }}>{profile?.display_name || formData.name || 'User Name'}</h3>
@@ -2826,9 +2844,9 @@ export default function Dashboard({ activeTab: propActiveTab, onTabChange }) {
                                       style={{
                                         padding: '16px',
                                         marginBottom: '12px',
-                                        border: 'none',
+                                        border: '1px solid #e8e8ec',
                                         borderRadius: '8px',
-                                        backgroundColor: 'transparent',
+                                        backgroundColor: '#fff',
                                         display: 'flex',
                                         justifyContent: 'space-between',
                                         alignItems: 'flex-start',
