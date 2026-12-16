@@ -1362,7 +1362,7 @@ export default function Dashboard({ activeTab: propActiveTab, onTabChange }) {
                 <div className="w-layout-vflex flex-block-8">
                   {/* Profile Settings */}
                   <div className="settingssection">
-                    <h3 style={{ textAlign: 'center', margin: '0 0 24px' }}>Profile Settings</h3>
+                    <h3 style={{ textAlign: 'left', margin: '0 0 24px' }}>Profile Settings</h3>
                     <div className="text_wrapper text_align_center" style={{ width: '100%' }}>
                       <div className="flex_wrapper flex_center" style={{ justifyContent: 'center' }}>
                         <h3 style={{ margin: 0 }}>{profile?.display_name || formData.name || 'User Name'}</h3>
