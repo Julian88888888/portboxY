@@ -1,4 +1,5 @@
 import supabase from './supabase';
+import { getAccessToken } from './authToken';
 
 // Auto-detect API URL based on environment
 const getApiBaseUrl = () => {
@@ -26,17 +27,7 @@ class ApiService {
   // Helper method to get auth headers (now uses Supabase session)
   async getAuthHeaders() {
     try {
-      const { data, error } = await supabase.auth.getSession();
-      
-      if (error) {
-        console.error('Error getting session:', error);
-        return {
-          'Content-Type': 'application/json'
-        };
-      }
-      
-      const session = data?.session;
-      const token = session?.access_token;
+      const token = await getAccessToken();
       
       return {
         'Content-Type': 'application/json',

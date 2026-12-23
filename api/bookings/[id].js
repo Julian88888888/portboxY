@@ -4,22 +4,15 @@
  */
 
 const { createClient } = require('@supabase/supabase-js');
+const { verifyTokenFromReq } = require('../../_lib/verifyAuth');
 
 const supabaseUrl = process.env.REACT_APP_SUPABASE_URL || process.env.SUPABASE_URL;
 const dbKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.REACT_APP_SUPABASE_ANON_KEY;
 const supabase = supabaseUrl && dbKey ? createClient(supabaseUrl, dbKey) : null;
 
 async function verifyToken(req) {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1];
-  if (!token || !supabase) return { error: 'Unauthorized', user: null };
-  try {
-    const { data: { user }, error } = await supabase.auth.getUser(token);
-    if (error || !user) return { error: 'Invalid token', user: null };
-    return { error: null, user };
-  } catch (e) {
-    return { error: 'Token verification failed', user: null };
-  }
+  if (!supabase) return { error: 'Unauthorized', user: null };
+  return verifyTokenFromReq(req, supabase);
 }
 
 function getBookingId(req) {

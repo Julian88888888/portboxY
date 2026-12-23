@@ -1,5 +1,7 @@
 import supabase from './supabase';
 import { validateImageFileSize } from '../utils/imageUploadLimits';
+import { getAccessToken } from './authToken';
+import { getAuthenticatedUser } from './sessionUser';
 
 // Auto-detect API URL based on environment
 const getApiBaseUrl = () => {
@@ -22,25 +24,7 @@ const getApiBaseUrl = () => {
  */
 const getAuthHeaders = async () => {
   try {
-    const { data, error } = await supabase.auth.getSession();
-    
-    if (error) {
-      console.error('CustomLinks: Error getting session:', error);
-      return {
-        'Content-Type': 'application/json'
-      };
-    }
-    
-    const session = data?.session;
-    
-    if (!session) {
-      console.warn('CustomLinks: No session found - user may not be logged in');
-      return {
-        'Content-Type': 'application/json'
-      };
-    }
-    
-    const token = session?.access_token;
+    const token = await getAccessToken();
     
     if (!token) {
       console.warn('CustomLinks: No access token found in session');
@@ -383,12 +367,10 @@ export const uploadCustomLinkIcon = async (file) => {
       throw new Error('No file selected');
     }
 
-    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
-    if (sessionError || !sessionData?.session?.user) {
+    const { user, error: userError } = await getAuthenticatedUser();
+    if (userError || !user) {
       throw new Error('User not authenticated');
     }
-
-    const user = sessionData.session.user;
     const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml'];
     if (!allowedTypes.includes(file.type)) {
       throw new Error('Please select a JPG, PNG, WebP, GIF, or SVG image');

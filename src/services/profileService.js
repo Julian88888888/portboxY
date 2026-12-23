@@ -1,13 +1,13 @@
 import supabase from './supabase';
-import { supabaseAuth } from './supabase';
 import { validateImageFileSize } from '../utils/imageUploadLimits';
+import { getAuthenticatedUser } from './sessionUser';
 
 /**
  * Get current user's profile
  */
 export const getProfile = async () => {
   try {
-    const { user, error: getUserError } = await supabaseAuth.getUser();
+    const { user, error: getUserError } = await getAuthenticatedUser();
     
     if (getUserError || !user) {
       throw new Error('User not authenticated');
@@ -97,7 +97,7 @@ export const getProfileByUsername = async (username) => {
  */
 export const upsertProfile = async (payload) => {
   try {
-    const { user, error: getUserError } = await supabaseAuth.getUser();
+    const { user, error: getUserError } = await getAuthenticatedUser();
     
     if (getUserError || !user) {
       throw new Error('User not authenticated');
@@ -258,13 +258,11 @@ export const checkUsernameAvailability = async (username, currentUserId) => {
 export const uploadAvatar = async (file) => {
   try {
     // Get session first to ensure we have a valid token
-    const { data: sessionData, error: sessionError } = await supabaseAuth.getSession();
+    const { user, error: userError } = await getAuthenticatedUser();
     
-    if (sessionError || !sessionData?.session?.user) {
+    if (userError || !user) {
       throw new Error('User not authenticated');
     }
-
-    const user = sessionData.session.user;
 
     // Validate file type
     const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
@@ -308,13 +306,11 @@ export const uploadAvatar = async (file) => {
 export const uploadHeader = async (file) => {
   try {
     // Get session first to ensure we have a valid token
-    const { data: sessionData, error: sessionError } = await supabaseAuth.getSession();
+    const { user, error: userError } = await getAuthenticatedUser();
     
-    if (sessionError || !sessionData?.session?.user) {
+    if (userError || !user) {
       throw new Error('User not authenticated');
     }
-
-    const user = sessionData.session.user;
 
     // Validate file type
     const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];

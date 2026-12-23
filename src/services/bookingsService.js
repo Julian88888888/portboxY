@@ -1,4 +1,5 @@
 import supabase from './supabase';
+import { getAccessToken } from './authToken';
 
 // Auto-detect API URL based on environment
 const getApiBaseUrl = () => {
@@ -29,25 +30,7 @@ export function formatBookingClientHandle(booking) {
  */
 const getAuthHeaders = async () => {
   try {
-    const { data, error } = await supabase.auth.getSession();
-    
-    if (error) {
-      console.error('Bookings: Error getting session:', error);
-      return {
-        'Content-Type': 'application/json'
-      };
-    }
-    
-    const session = data?.session;
-    
-    if (!session) {
-      console.warn('Bookings: No session found - user may not be logged in');
-      return {
-        'Content-Type': 'application/json'
-      };
-    }
-    
-    const token = session?.access_token;
+    const token = await getAccessToken();
     
     if (!token) {
       console.warn('Bookings: No access token found in session');

@@ -1,4 +1,5 @@
 const { createClient } = require('@supabase/supabase-js');
+const { verifyAuthToken } = require('./verifyAuth');
 
 // Initialize Supabase client for backend
 const supabaseUrl = process.env.SUPABASE_URL || process.env.REACT_APP_SUPABASE_URL;
@@ -50,8 +51,7 @@ const verifySupabaseToken = async (req, res, next) => {
   }
 
   try {
-    // Verify the JWT token using Supabase
-    const { data: { user }, error } = await supabase.auth.getUser(token);
+    const { error, user } = await verifyAuthToken(token, supabase);
 
     if (error || !user) {
       return res.status(401).json({ 
@@ -69,7 +69,7 @@ const verifySupabaseToken = async (req, res, next) => {
 
     next();
   } catch (error) {
-    console.error('Error verifying Supabase token:', error);
+    console.error('Error verifying auth token:', error);
     return res.status(403).json({ 
       success: false, 
       message: 'Token verification failed' 

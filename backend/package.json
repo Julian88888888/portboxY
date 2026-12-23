@@ -9,6 +9,7 @@
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "dependencies": {
+    "@clerk/backend": "^3.41.0",
     "@supabase/supabase-js": "^2.86.0",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",

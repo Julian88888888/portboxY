@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import LoginModal from "./LoginModal";
 import SignUpModal from "./SignUpModal";
+import ClerkAuthControls from "./ClerkAuthControls";
 import { useAuth } from '../contexts/AuthContext';
 
 /**
@@ -58,6 +59,7 @@ const PortfolioSection = () => {
               <a href="#" onClick={(e) => { e.preventDefault(); openSignUpModal(); }} className="button_icon accent_button">Sign Up</a>
             </>
           )}
+          <ClerkAuthControls />
         </div>
       </div>
       <div className="div-block">

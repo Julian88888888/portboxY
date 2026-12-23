@@ -4,6 +4,7 @@
  */
 
 const { createClient } = require('@supabase/supabase-js');
+const { verifyTokenFromReq } = require('../_lib/verifyAuth');
 
 // Initialize Supabase clients
 const supabaseUrl = process.env.REACT_APP_SUPABASE_URL || process.env.SUPABASE_URL;
@@ -22,28 +23,10 @@ const supabase = supabaseUrl && dbKey
  * Verify Supabase token from Authorization header
  */
 async function verifyToken(req) {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
-
-  if (!token) {
-    return { error: 'Access token required', user: null };
-  }
-
   if (!supabase) {
     return { error: 'Supabase not configured', user: null };
   }
-
-  try {
-    const { data: { user }, error } = await supabase.auth.getUser(token);
-    if (error || !user) {
-      console.error('Token verification error:', error);
-      return { error: 'Invalid or expired token', user: null };
-    }
-    return { error: null, user };
-  } catch (error) {
-    console.error('Token verification exception:', error);
-    return { error: 'Token verification failed', user: null };
-  }
+  return verifyTokenFromReq(req, supabase);
 }
 
 /**

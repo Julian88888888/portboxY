@@ -1,7 +1,46 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { useAuth as useClerkAuth, useUser as useClerkUser, useClerk } from '@clerk/react';
 import { supabaseAuth } from '../services/supabase';
 import supabase from '../services/supabase';
 import { validateImageFileSize } from '../utils/imageUploadLimits';
+import { setClerkSession, clearClerkSession } from '../services/clerkSession';
+
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function mapClerkUserToAppUser(clerkUser) {
+  if (!clerkUser) return null;
+  const unsafe = clerkUser.unsafeMetadata || {};
+  const externalId = clerkUser.externalId;
+  const id =
+    externalId && UUID_RE.test(externalId)
+      ? externalId
+      : externalId || clerkUser.id;
+  const email = clerkUser.primaryEmailAddress?.emailAddress || '';
+
+  return {
+    id,
+    email,
+    clerkUserId: clerkUser.id,
+    firstName: clerkUser.firstName || unsafe.firstName || '',
+    lastName: clerkUser.lastName || unsafe.lastName || '',
+    phone: clerkUser.primaryPhoneNumber?.phoneNumber || unsafe.phone || '',
+    userType: unsafe.userType || 'model',
+    profilePhotos: unsafe.profilePhotos || [],
+    links: unsafe.links || [],
+    portfolioAlbums: [],
+    socialLinks: unsafe.socialLinks,
+    showSocialLinks: unsafe.showSocialLinks,
+    user_metadata: {
+      ...unsafe,
+      firstName: clerkUser.firstName || unsafe.firstName || '',
+      lastName: clerkUser.lastName || unsafe.lastName || '',
+      username: clerkUser.username || unsafe.username || '',
+      full_name: clerkUser.fullName || unsafe.full_name || '',
+      name: clerkUser.fullName || unsafe.name || '',
+    },
+  };
+}
 
 const AuthContext = createContext();
 
@@ -14,6 +53,9 @@ export const useAuth = () => {
 };
 
 export const AuthProvider = ({ children }) => {
+  const clerkAuth = useClerkAuth();
+  const { user: clerkUser } = useClerkUser();
+  const clerk = useClerk();
   const [user, setUser] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -111,6 +153,14 @@ export const AuthProvider = ({ children }) => {
           if (session.user.id) {
             loadPortfolioAlbumsForUser(session.user.id);
           }
+        } else if (clerkAuth.isSignedIn && clerkUser) {
+          const userData = mapClerkUserToAppUser(clerkUser);
+          setClerkSession({ getToken: clerkAuth.getToken, user: userData });
+          setUser(userData);
+          setIsAuthenticated(true);
+          if (userData?.id && UUID_RE.test(userData.id)) {
+            loadPortfolioAlbumsForUser(userData.id);
+          }
         }
         
         setLoading(false);
@@ -119,6 +169,8 @@ export const AuthProvider = ({ children }) => {
         setLoading(false);
       }
     };
+
+    if (!clerkAuth.isLoaded) return undefined;
 
     initializeAuth();
 
@@ -137,7 +189,17 @@ export const AuthProvider = ({ children }) => {
           if (session.user.id) {
             loadPortfolioAlbumsForUser(session.user.id);
           }
+        } else if (clerkAuth.isSignedIn && clerkUser) {
+          const userData = mapClerkUserToAppUser(clerkUser);
+          setClerkSession({ getToken: clerkAuth.getToken, user: userData });
+          setSession(null);
+          setUser(userData);
+          setIsAuthenticated(true);
+          if (userData?.id && UUID_RE.test(userData.id)) {
+            loadPortfolioAlbumsForUser(userData.id);
+          }
         } else {
+          clearClerkSession();
           setSession(null);
           setUser(null);
           setIsAuthenticated(false);
@@ -149,7 +211,7 @@ export const AuthProvider = ({ children }) => {
     return () => {
       authListener?.subscription?.unsubscribe();
     };
-  }, []);
+  }, [clerkAuth.isLoaded, clerkAuth.isSignedIn, clerkUser]);
 
   const login = async (credentials) => {
     try {
@@ -317,7 +379,12 @@ export const AuthProvider = ({ children }) => {
       if (error) {
         console.error('Logout error:', error);
       }
-      
+
+      if (clerkAuth.isSignedIn) {
+        await clerk.signOut();
+      }
+
+      clearClerkSession();
       setUser(null);
       setSession(null);
       setIsAuthenticated(false);
@@ -821,7 +888,7 @@ export const AuthProvider = ({ children }) => {
     user,
     session,
     isAuthenticated,
-    loading,
+    loading: loading || !clerkAuth.isLoaded,
     login,
     register,
     logout,

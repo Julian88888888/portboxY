@@ -17,6 +17,9 @@ package-lock.json
 .env.test.local
 .env.production.local
 
+# Clerk local link / migration run data
+.clerk/
+
 # Logs
 logs
 *.log

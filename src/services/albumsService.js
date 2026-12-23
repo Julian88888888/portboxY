@@ -4,6 +4,7 @@
  */
 
 import supabase from './supabase';
+import { getAccessToken } from './authToken';
 import { validateImageFileSize } from '../utils/imageUploadLimits';
 import {
   MAX_ALBUMS_PER_USER,
@@ -75,17 +76,7 @@ export const normalizeImageUrl = (url) => {
  */
 const getAuthHeaders = async () => {
   try {
-    const { data, error } = await supabase.auth.getSession();
-    
-    if (error) {
-      console.error('Error getting session:', error);
-      return {
-        'Content-Type': 'application/json'
-      };
-    }
-    
-    const session = data?.session;
-    const token = session?.access_token;
+    const token = await getAccessToken();
     
     return {
       'Content-Type': 'application/json',

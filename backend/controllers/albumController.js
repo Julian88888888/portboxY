@@ -170,7 +170,8 @@ const getOptionalUser = async (req) => {
   }
 
   try {
-    const { data: { user }, error } = await supabase.auth.getUser(token);
+    const { verifyAuthToken } = require('../middleware/verifyAuth');
+    const { user, error } = await verifyAuthToken(token, supabase);
     if (error || !user) {
       return null;
     }
