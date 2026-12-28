@@ -2,13 +2,16 @@ const express = require('express');
 const multer = require('multer');
 const router = express.Router();
 const authController = require('../controllers/authController');
+const { bootstrapClerkProfile } = require('../controllers/clerkProfileController');
 const { validateRegistration, validateLogin, handleValidationErrors } = require('../middleware/validation');
 const { authenticateToken } = require('../middleware/auth');
+const { verifySupabaseToken } = require('../middleware/supabaseAuth');
 const upload = require('../middleware/upload');
 
 // Public routes
 router.post('/register', validateRegistration, handleValidationErrors, authController.register);
 router.post('/login', validateLogin, handleValidationErrors, authController.login);
+router.post('/clerk-bootstrap', verifySupabaseToken, bootstrapClerkProfile);
 
 // Protected routes
 router.get('/profile', authenticateToken, authController.getProfile);

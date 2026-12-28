@@ -11,6 +11,7 @@
  */
 
 const { createClient } = require('@supabase/supabase-js');
+const ws = require('ws');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs').promises;
@@ -67,7 +68,11 @@ const upload = multer({
 let supabase = null;
 if (supabaseUrl && supabaseServiceKey) {
   try {
-    supabase = createClient(supabaseUrl, supabaseServiceKey);
+    supabase = createClient(supabaseUrl, supabaseServiceKey, {
+      realtime: {
+        transport: ws
+      }
+    });
     console.log('✅ Supabase client initialized for albums API');
   } catch (error) {
     console.error('❌ Failed to initialize Supabase client:', error);

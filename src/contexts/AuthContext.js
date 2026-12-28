@@ -1,9 +1,10 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { useAuth as useClerkAuth, useUser as useClerkUser, useClerk } from '@clerk/react';
+import { useAuth as useClerkAuth, useUser as useClerkUser, useClerk, useSignIn } from '@clerk/react';
 import { supabaseAuth } from '../services/supabase';
 import supabase from '../services/supabase';
 import { validateImageFileSize } from '../utils/imageUploadLimits';
 import { setClerkSession, clearClerkSession } from '../services/clerkSession';
+import { bootstrapClerkProfile } from '../services/clerkProfile';
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -56,6 +57,7 @@ export const AuthProvider = ({ children }) => {
   const clerkAuth = useClerkAuth();
   const { user: clerkUser } = useClerkUser();
   const clerk = useClerk();
+  const { signIn } = useSignIn();
   const [user, setUser] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -78,6 +80,37 @@ export const AuthProvider = ({ children }) => {
       socialLinks: userMetadata.socialLinks || sessionUser.socialLinks,
       showSocialLinks: userMetadata.showSocialLinks,
     };
+  };
+
+  const hydrateClerkUser = async (activeClerkUser, getToken) => {
+    let userData = mapClerkUserToAppUser(activeClerkUser);
+    setClerkSession({ getToken, user: userData });
+    try {
+      const token = typeof getToken === 'function' ? await getToken() : null;
+      if (token) {
+        const profile = await bootstrapClerkProfile(token, {
+          firstName: userData.firstName,
+          lastName: userData.lastName,
+          phone: userData.phone,
+          userType: userData.userType,
+          email: userData.email,
+        });
+        userData = {
+          ...userData,
+          id: profile.id,
+          username: profile.username,
+          userType: userData.userType || profile.userType,
+          user_metadata: {
+            ...userData.user_metadata,
+            username: profile.username,
+          },
+        };
+        setClerkSession({ getToken, user: userData });
+      }
+    } catch (error) {
+      console.error('Failed to bootstrap Clerk profile:', error);
+    }
+    return userData;
   };
 
   // Load portfolio albums from database for a specific user
@@ -154,8 +187,7 @@ export const AuthProvider = ({ children }) => {
             loadPortfolioAlbumsForUser(session.user.id);
           }
         } else if (clerkAuth.isSignedIn && clerkUser) {
-          const userData = mapClerkUserToAppUser(clerkUser);
-          setClerkSession({ getToken: clerkAuth.getToken, user: userData });
+          const userData = await hydrateClerkUser(clerkUser, clerkAuth.getToken);
           setUser(userData);
           setIsAuthenticated(true);
           if (userData?.id && UUID_RE.test(userData.id)) {
@@ -190,8 +222,7 @@ export const AuthProvider = ({ children }) => {
             loadPortfolioAlbumsForUser(session.user.id);
           }
         } else if (clerkAuth.isSignedIn && clerkUser) {
-          const userData = mapClerkUserToAppUser(clerkUser);
-          setClerkSession({ getToken: clerkAuth.getToken, user: userData });
+          const userData = await hydrateClerkUser(clerkUser, clerkAuth.getToken);
           setSession(null);
           setUser(userData);
           setIsAuthenticated(true);
@@ -224,6 +255,46 @@ export const AuthProvider = ({ children }) => {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRegex.test(credentials.email)) {
         return { success: false, error: 'Invalid email format' };
+      }
+
+      if (signIn) {
+        try {
+          const { error: clerkError } = await signIn.password({
+            emailAddress: credentials.email,
+            password: credentials.password,
+          });
+
+          if (!clerkError && signIn.status === 'complete') {
+            const { error: finalizeError } = await signIn.finalize();
+            if (finalizeError) {
+              return {
+                success: false,
+                error: finalizeError.longMessage || finalizeError.message || 'Login failed',
+              };
+            }
+
+            const activeClerkUser = clerk.user;
+            if (activeClerkUser) {
+              const userData = await hydrateClerkUser(activeClerkUser, clerkAuth.getToken);
+              setUser(userData);
+              setSession(null);
+              setIsAuthenticated(true);
+              if (userData?.id && UUID_RE.test(userData.id)) {
+                loadPortfolioAlbumsForUser(userData.id);
+              }
+              return { success: true };
+            }
+          }
+
+          if (!clerkError && signIn.status === 'needs_client_trust') {
+            return {
+              success: false,
+              error: 'Confirm this device with Clerk Sign In, then try again.',
+            };
+          }
+        } catch (clerkLoginError) {
+          console.warn('Clerk login fallback to existing account:', clerkLoginError);
+        }
       }
 
       const { data, error } = await supabaseAuth.signIn(
@@ -304,9 +375,8 @@ export const AuthProvider = ({ children }) => {
         return { success: false, error: 'Invalid email format' };
       }
 
-      // Validate password length (Supabase minimum is 6 characters)
-      if (password.length < 6) {
-        return { success: false, error: 'Password must be at least 6 characters long' };
+      if (password.length < 8) {
+        return { success: false, error: 'Password must be at least 8 characters long' };
       }
 
       // Prepare metadata object
@@ -338,7 +408,7 @@ export const AuthProvider = ({ children }) => {
           ) {
             errorMessage = 'This email is already registered. Please sign in instead.';
           } else if (error.message.includes('Password')) {
-            errorMessage = 'Password does not meet requirements. Please use at least 6 characters.';
+            errorMessage = 'Password does not meet requirements. Please use at least 8 characters.';
           } else if (error.message.includes('Email')) {
             errorMessage = 'Invalid email address. Please check and try again.';
           }

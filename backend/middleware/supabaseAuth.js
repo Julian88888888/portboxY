@@ -1,5 +1,6 @@
 const { createClient } = require('@supabase/supabase-js');
 const { verifyAuthToken } = require('./verifyAuth');
+const ws = require('ws');
 
 // Initialize Supabase client for backend
 const supabaseUrl = process.env.SUPABASE_URL || process.env.REACT_APP_SUPABASE_URL;
@@ -18,6 +19,9 @@ const supabase = supabaseUrl && supabaseKey
       auth: {
         autoRefreshToken: false,
         persistSession: false
+      },
+      realtime: {
+        transport: ws
       }
     })
   : null;

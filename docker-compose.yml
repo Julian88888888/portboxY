@@ -72,7 +72,7 @@ services:
       - backend
     networks:
       - model_portfolio_network
-    command: npm start
+    command: pnpm start
 
   # Nginx Reverse Proxy (Optional)
   nginx:
