@@ -28,11 +28,15 @@ import {
 import { formatEthnicityLabel } from '../utils/ethnicity';
 import {
   NATIONALITY_OPTIONS,
+  LEGACY_NATIONALITY_OPTIONS,
+  POPULAR_NATIONALITIES,
   normalizeNationalityValue,
   formatNationalityDisplay,
 } from '../utils/nationality';
 import {
   LANGUAGE_OPTIONS,
+  LEGACY_LANGUAGE_OPTIONS,
+  POPULAR_LANGUAGES,
   normalizeLanguageValue,
   formatLanguageDisplay,
 } from '../utils/languages';
@@ -41,6 +45,7 @@ import { SKIN_COMPLEXION_OPTIONS, formatSkinComplexionLabel } from '../utils/ski
 import { EYE_COLOR_OPTIONS, formatEyeColorLabel } from '../utils/eyeColor';
 import {
   BODY_MODIFICATION_OPTIONS,
+  LEGACY_BODY_MODIFICATION_OPTIONS,
   normalizeBodyModificationValue,
   formatBodyModificationDisplay,
 } from '../utils/bodyModification';
@@ -2023,27 +2028,31 @@ export default function Dashboard({ activeTab: propActiveTab, onTabChange }) {
                           <option value="indigenous-other" label="Other Indigenous Peoples">Indigenous Peoples</option>
                           <option value="multiracial" label="Multiracial / Ethnically Ambiguous">Multiracial</option>
                         </select>
-                        <label htmlFor="nationality" style={{ display: 'block', marginTop: '12px' }}>Nationality</label>
                         <ProfileChipMultiSelect
                           id="nationality"
+                          label="Nationality"
                           options={NATIONALITY_OPTIONS}
+                          legacyOptions={LEGACY_NATIONALITY_OPTIONS}
+                          popularIds={POPULAR_NATIONALITIES}
                           value={formData.nationality}
                           onChange={(nextValue) =>
                             setFormData((prev) => ({ ...prev, nationality: nextValue }))
                           }
-                          placeholder="Select nationality"
+                          placeholder="Search nationality"
                           emptyRecordMsg="No nationalities found"
                           selectionLimit={5}
                         />
-                        <label htmlFor="languages" style={{ display: 'block', marginTop: '12px' }}>Languages</label>
                         <ProfileChipMultiSelect
                           id="languages"
+                          label="Languages"
                           options={LANGUAGE_OPTIONS}
+                          legacyOptions={LEGACY_LANGUAGE_OPTIONS}
+                          popularIds={POPULAR_LANGUAGES}
                           value={formData.languages}
                           onChange={(nextValue) =>
                             setFormData((prev) => ({ ...prev, languages: nextValue }))
                           }
-                          placeholder="Select languages"
+                          placeholder="Search language, e.g. Ukrainian or Українська"
                           emptyRecordMsg="No languages found"
                           selectionLimit={10}
                         />
@@ -2333,17 +2342,16 @@ export default function Dashboard({ activeTab: propActiveTab, onTabChange }) {
                             </option>
                           ))}
                         </select>
-                        <label htmlFor="bodyModification" style={{ display: 'block', marginTop: '12px' }}>
-                          Body Modification
-                        </label>
                         <ProfileChipMultiSelect
                           id="bodyModification"
+                          label="Body Modification"
                           options={BODY_MODIFICATION_OPTIONS}
+                          legacyOptions={LEGACY_BODY_MODIFICATION_OPTIONS}
                           value={formData.bodyModification}
                           onChange={(nextValue) =>
                             setFormData((prev) => ({ ...prev, bodyModification: nextValue }))
                           }
-                          placeholder="Select body modifications"
+                          placeholder="Search body modifications"
                           emptyRecordMsg="No modifications found"
                           selectionLimit={10}
                         />

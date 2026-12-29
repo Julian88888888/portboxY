@@ -25,15 +25,12 @@ export const LANGUAGE_OPTIONS = [
   { id: "br", name: "Breton (Brezhoneg)" },
   { id: "bg", name: "Bulgarian (Български)" },
   { id: "my", name: "Burmese (ဗမာစာ)" },
+  { id: "yue", name: "Cantonese (粵語)", keywords: "Chinese" },
   { id: "ca", name: "Catalan (Català)" },
   { id: "ckb", name: "Central Kurdish (کوردی)" },
   { id: "ch", name: "Chamorro (Chamoru)" },
   { id: "ce", name: "Chechen (Нохчийн мотт)" },
   { id: "ny", name: "Chichewa (chiCheŵa)" },
-  { id: "zh", name: "Chinese (中文)" },
-  { id: "zh-HK", name: "Chinese Hong Kong (中文 - 香港)" },
-  { id: "zh-CN", name: "Chinese Simplified (中文简体)" },
-  { id: "zh-TW", name: "Chinese Traditional (中文繁體)" },
   { id: "cv", name: "Chuvash (чӑваш чӗлхи)" },
   { id: "kw", name: "Cornish (Kernowek)" },
   { id: "co", name: "Corsican (Corsu)" },
@@ -45,13 +42,6 @@ export const LANGUAGE_OPTIONS = [
   { id: "nl", name: "Dutch (Nederlands)" },
   { id: "dz", name: "Dzongkha (རྫོང་ཁ)" },
   { id: "en", name: "English" },
-  { id: "en-AU", name: "English (Australia)" },
-  { id: "en-CA", name: "English (Canada)" },
-  { id: "en-IN", name: "English (India)" },
-  { id: "en-NZ", name: "English (New Zealand)" },
-  { id: "en-ZA", name: "English (South Africa)" },
-  { id: "en-GB", name: "English (United Kingdom)" },
-  { id: "en-US", name: "English (United States)" },
   { id: "eo", name: "Esperanto" },
   { id: "et", name: "Estonian (Eesti)" },
   { id: "ee", name: "Ewe (Eʋegbe)" },
@@ -60,17 +50,10 @@ export const LANGUAGE_OPTIONS = [
   { id: "fil", name: "Filipino (Wikang Filipino)" },
   { id: "fi", name: "Finnish (Suomi)" },
   { id: "fr", name: "French (Français)" },
-  { id: "fr-CA", name: "French Canada (Français Canada)" },
-  { id: "fr-FR", name: "French France (Français France)" },
-  { id: "fr-CH", name: "French Switzerland (Français Suisse)" },
   { id: "ff", name: "Fula (Fulfulde)" },
   { id: "gl", name: "Galician (Galego)" },
   { id: "ka", name: "Georgian (ქართული)" },
   { id: "de", name: "German (Deutsch)" },
-  { id: "de-AT", name: "German Austria (Deutsch Österreich)" },
-  { id: "de-DE", name: "German Germany (Deutsch Deutschland)" },
-  { id: "de-LI", name: "German Liechtenstein (Deutsch Liechtenstein)" },
-  { id: "de-CH", name: "German Switzerland (Deutsch Schweiz)" },
   { id: "el", name: "Greek (Ελληνικά)" },
   { id: "gn", name: "Guarani (Avañe'ẽ)" },
   { id: "gu", name: "Gujarati (ગુજરાતી)" },
@@ -91,8 +74,6 @@ export const LANGUAGE_OPTIONS = [
   { id: "ik", name: "Inupiaq (Iñupiatun)" },
   { id: "ga", name: "Irish (Gaeilge)" },
   { id: "it", name: "Italian (Italiano)" },
-  { id: "it-IT", name: "Italian Italy (Italiano Italia)" },
-  { id: "it-CH", name: "Italian Switzerland (Italiano - Svizzera)" },
   { id: "ja", name: "Japanese (日本語)" },
   { id: "jv", name: "Javanese (ꦧꦱꦗꦮ)" },
   { id: "kl", name: "Kalaallisut (Kalaallisut)" },
@@ -120,6 +101,7 @@ export const LANGUAGE_OPTIONS = [
   { id: "ms", name: "Malay (Bahasa Melayu)" },
   { id: "ml", name: "Malayalam (മലയാളം)" },
   { id: "mt", name: "Maltese (Malti)" },
+  { id: "cmn", name: "Mandarin Chinese (普通话)" },
   { id: "mni", name: "Manipuri (ꯃꯅꯤꯄꯨꯔꯤ)" },
   { id: "gv", name: "Manx (Gaelg)" },
   { id: "mr", name: "Marathi (मराठी)" },
@@ -130,7 +112,6 @@ export const LANGUAGE_OPTIONS = [
   { id: "ng", name: "Ndonga (Owambo)" },
   { id: "ne", name: "Nepali (नेपाली)" },
   { id: "nd", name: "North Ndebele (isiNdebele)" },
-  { id: "nr", name: "South Ndebele (isiNdebele)" },
   { id: "nso", name: "Northern Sotho (Sesotho sa Leboa)" },
   { id: "no", name: "Norwegian (Norsk)" },
   { id: "nb", name: "Norwegian Bokmål (Norsk bokmål)" },
@@ -145,12 +126,9 @@ export const LANGUAGE_OPTIONS = [
   { id: "fa", name: "Persian (فارسی)" },
   { id: "pl", name: "Polish (Polski)" },
   { id: "pt", name: "Portuguese (Português)" },
-  { id: "pt-BR", name: "Portuguese Brazil (Português Brasil)" },
-  { id: "pt-PT", name: "Portuguese Portugal (Português Portugal)" },
   { id: "pa", name: "Punjabi (ਪੰਜਾਬੀ)" },
   { id: "qu", name: "Quechua (Runa Simi)" },
   { id: "ro", name: "Romanian (Română)" },
-  { id: "mo", name: "Romanian Moldova (Română Moldova)" },
   { id: "rm", name: "Romansh (Rumantsch)" },
   { id: "ru", name: "Russian (Русский)" },
   { id: "sm", name: "Samoan (Gagana Samoa)" },
@@ -167,20 +145,16 @@ export const LANGUAGE_OPTIONS = [
   { id: "sk", name: "Slovak (Slovenčina)" },
   { id: "sl", name: "Slovenian (Slovenščina)" },
   { id: "so", name: "Somali (Soomaali)" },
+  { id: "nr", name: "South Ndebele (isiNdebele)" },
   { id: "st", name: "Southern Sotho (Sesotho)" },
   { id: "es", name: "Spanish (Español)" },
-  { id: "es-AR", name: "Spanish Argentina (Español Argentina)" },
-  { id: "es-419", name: "Spanish Latin America (Español Latinoamérica)" },
-  { id: "es-MX", name: "Spanish Mexico (Español México)" },
-  { id: "es-ES", name: "Spanish Spain (Español España)" },
-  { id: "es-US", name: "Spanish United States (Español Estados Unidos)" },
   { id: "su", name: "Sundanese (Basa Sunda)" },
   { id: "sw", name: "Swahili (Kiswahili)" },
   { id: "ss", name: "Swati (siSwati)" },
   { id: "sv", name: "Swedish (Svenska)" },
+  { id: "tl", name: "Tagalog (Wikang Tagalog)" },
   { id: "ty", name: "Tahitian (Reo Tahiti)" },
   { id: "tg", name: "Tajik (Тоҷикӣ)" },
-  { id: "tl", name: "Tagalog (Wikang Tagalog)" },
   { id: "ta", name: "Tamil (தமிழ்)" },
   { id: "tt", name: "Tatar (Татар)" },
   { id: "te", name: "Telugu (తెలుగు)" },
@@ -211,6 +185,43 @@ export const LANGUAGE_OPTIONS = [
   { id: "zu", name: "Zulu (isiZulu)" },
 ];
 
+/** Retired options: no longer selectable, kept so already saved profiles still show readable labels */
+export const LEGACY_LANGUAGE_OPTIONS = [
+  { id: "zh", name: "Chinese (中文)" },
+  { id: "zh-HK", name: "Chinese Hong Kong (中文 - 香港)" },
+  { id: "zh-CN", name: "Chinese Simplified (中文简体)" },
+  { id: "zh-TW", name: "Chinese Traditional (中文繁體)" },
+  { id: "en-AU", name: "English (Australia)" },
+  { id: "en-CA", name: "English (Canada)" },
+  { id: "en-IN", name: "English (India)" },
+  { id: "en-NZ", name: "English (New Zealand)" },
+  { id: "en-ZA", name: "English (South Africa)" },
+  { id: "en-GB", name: "English (United Kingdom)" },
+  { id: "en-US", name: "English (United States)" },
+  { id: "fr-CA", name: "French Canada (Français Canada)" },
+  { id: "fr-FR", name: "French France (Français France)" },
+  { id: "fr-CH", name: "French Switzerland (Français Suisse)" },
+  { id: "de-AT", name: "German Austria (Deutsch Österreich)" },
+  { id: "de-DE", name: "German Germany (Deutsch Deutschland)" },
+  { id: "de-LI", name: "German Liechtenstein (Deutsch Liechtenstein)" },
+  { id: "de-CH", name: "German Switzerland (Deutsch Schweiz)" },
+  { id: "it-IT", name: "Italian Italy (Italiano Italia)" },
+  { id: "it-CH", name: "Italian Switzerland (Italiano - Svizzera)" },
+  { id: "pt-BR", name: "Portuguese Brazil (Português Brasil)" },
+  { id: "pt-PT", name: "Portuguese Portugal (Português Portugal)" },
+  { id: "mo", name: "Romanian Moldova (Română Moldova)" },
+  { id: "es-AR", name: "Spanish Argentina (Español Argentina)" },
+  { id: "es-419", name: "Spanish Latin America (Español Latinoamérica)" },
+  { id: "es-MX", name: "Spanish Mexico (Español México)" },
+  { id: "es-ES", name: "Spanish Spain (Español España)" },
+  { id: "es-US", name: "Spanish United States (Español Estados Unidos)" },
+];
+
+/** Shown first while the search is empty */
+export const POPULAR_LANGUAGES = ["en", "uk", "es", "fr"];
+
+const ALL_OPTIONS = [...LANGUAGE_OPTIONS, ...LEGACY_LANGUAGE_OPTIONS];
+
 export const normalizeLanguageValue = (value) => {
   if (Array.isArray(value)) {
     return value.map((item) => String(item || '').trim()).filter(Boolean);
@@ -226,9 +237,9 @@ export const formatLanguageDisplay = (value, fallback = '') => {
   if (!tokens.length) return fallback;
   return tokens
     .map((token) => {
-      const byId = LANGUAGE_OPTIONS.find((o) => o.id === token);
+      const byId = ALL_OPTIONS.find((o) => o.id === token);
       if (byId) return byId.name;
-      const byName = LANGUAGE_OPTIONS.find(
+      const byName = ALL_OPTIONS.find(
         (o) => o.name.toLowerCase() === token.toLowerCase()
       );
       return byName ? byName.name : token;

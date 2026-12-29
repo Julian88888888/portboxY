@@ -1,4 +1,4 @@
-/** Nationality options for Personal Stats (multi-select) */
+/** Nationality options for Personal Stats (multi-select). Ids are stored in profiles: rename via `name`, never change an id. */
 export const NATIONALITY_OPTIONS = [
   { id: "Afghan", name: "Afghan" },
   { id: "Albanian", name: "Albanian" },
@@ -6,7 +6,7 @@ export const NATIONALITY_OPTIONS = [
   { id: "American", name: "American" },
   { id: "Andorran", name: "Andorran" },
   { id: "Angolan", name: "Angolan" },
-  { id: "Antiguans", name: "Antiguans" },
+  { id: "Antiguans", name: "Antiguan" },
   { id: "Argentinean", name: "Argentinean" },
   { id: "Armenian", name: "Armenian" },
   { id: "Australian", name: "Australian" },
@@ -16,8 +16,7 @@ export const NATIONALITY_OPTIONS = [
   { id: "Bahraini", name: "Bahraini" },
   { id: "Bangladeshi", name: "Bangladeshi" },
   { id: "Barbadian", name: "Barbadian" },
-  { id: "Barbudans", name: "Barbudans" },
-  { id: "Batswana", name: "Batswana" },
+  { id: "Barbudans", name: "Barbudan" },
   { id: "Belarusian", name: "Belarusian" },
   { id: "Belgian", name: "Belgian" },
   { id: "Belizean", name: "Belizean" },
@@ -49,13 +48,14 @@ export const NATIONALITY_OPTIONS = [
   { id: "Cypriot", name: "Cypriot" },
   { id: "Czech", name: "Czech" },
   { id: "Danish", name: "Danish" },
-  { id: "Djibouti", name: "Djibouti" },
+  { id: "Djibouti", name: "Djiboutian" },
   { id: "Dominican", name: "Dominican" },
   { id: "Dutch", name: "Dutch" },
   { id: "East Timorese", name: "East Timorese" },
   { id: "Ecuadorean", name: "Ecuadorean" },
   { id: "Egyptian", name: "Egyptian" },
-  { id: "Emirian", name: "Emirian" },
+  { id: "Emirian", name: "Emirati" },
+  { id: "English", name: "English" },
   { id: "Equatorial Guinean", name: "Equatorial Guinean" },
   { id: "Eritrean", name: "Eritrean" },
   { id: "Estonian", name: "Estonian" },
@@ -79,7 +79,7 @@ export const NATIONALITY_OPTIONS = [
   { id: "Herzegovinian", name: "Herzegovinian" },
   { id: "Honduran", name: "Honduran" },
   { id: "Hungarian", name: "Hungarian" },
-  { id: "Icelander", name: "Icelander" },
+  { id: "Icelander", name: "Icelandic" },
   { id: "Indian", name: "Indian" },
   { id: "Indonesian", name: "Indonesian" },
   { id: "Iranian", name: "Iranian" },
@@ -94,6 +94,7 @@ export const NATIONALITY_OPTIONS = [
   { id: "Kazakhstani", name: "Kazakhstani" },
   { id: "Kenyan", name: "Kenyan" },
   { id: "Kittian and Nevisian", name: "Kittian and Nevisian" },
+  { id: "Kosovar", name: "Kosovar" },
   { id: "Kuwaiti", name: "Kuwaiti" },
   { id: "Kyrgyz", name: "Kyrgyz" },
   { id: "Laotian", name: "Laotian" },
@@ -119,6 +120,7 @@ export const NATIONALITY_OPTIONS = [
   { id: "Moldovan", name: "Moldovan" },
   { id: "Monacan", name: "Monacan" },
   { id: "Mongolian", name: "Mongolian" },
+  { id: "Montenegrin", name: "Montenegrin" },
   { id: "Moroccan", name: "Moroccan" },
   { id: "Mosotho", name: "Mosotho" },
   { id: "Motswana", name: "Motswana" },
@@ -129,6 +131,7 @@ export const NATIONALITY_OPTIONS = [
   { id: "New Zealander", name: "New Zealander" },
   { id: "Ni-Vanuatu", name: "Ni-Vanuatu" },
   { id: "Nicaraguan", name: "Nicaraguan" },
+  { id: "Nigerian", name: "Nigerian" },
   { id: "Nigerien", name: "Nigerien" },
   { id: "North Korean", name: "North Korean" },
   { id: "Northern Irish", name: "Northern Irish" },
@@ -164,6 +167,7 @@ export const NATIONALITY_OPTIONS = [
   { id: "Somali", name: "Somali" },
   { id: "South African", name: "South African" },
   { id: "South Korean", name: "South Korean" },
+  { id: "South Sudanese", name: "South Sudanese" },
   { id: "Spanish", name: "Spanish" },
   { id: "Sri Lankan", name: "Sri Lankan" },
   { id: "Sudanese", name: "Sudanese" },
@@ -181,6 +185,7 @@ export const NATIONALITY_OPTIONS = [
   { id: "Trini", name: "Trinidadian or Tobagonian" },
   { id: "Tunisian", name: "Tunisian" },
   { id: "Turkish", name: "Turkish" },
+  { id: "Turkmen", name: "Turkmen" },
   { id: "Tuvaluan", name: "Tuvaluan" },
   { id: "Ugandan", name: "Ugandan" },
   { id: "Ukrainian", name: "Ukrainian" },
@@ -189,10 +194,20 @@ export const NATIONALITY_OPTIONS = [
   { id: "Venezuelan", name: "Venezuelan" },
   { id: "Vietnamese", name: "Vietnamese" },
   { id: "Welsh", name: "Welsh" },
-  { id: "Yemenite", name: "Yemenite" },
+  { id: "Yemenite", name: "Yemeni" },
   { id: "Zambian", name: "Zambian" },
   { id: "Zimbabwean", name: "Zimbabwean" },
 ];
+
+/** Retired options: no longer selectable, kept so already saved profiles still show readable labels */
+export const LEGACY_NATIONALITY_OPTIONS = [
+  { id: "Batswana", name: "Batswana" },
+];
+
+/** Shown first while the search is empty */
+export const POPULAR_NATIONALITIES = ["Ukrainian", "American", "British", "Polish"];
+
+const ALL_OPTIONS = [...NATIONALITY_OPTIONS, ...LEGACY_NATIONALITY_OPTIONS];
 
 export const normalizeNationalityValue = (value) => {
   if (Array.isArray(value)) {
@@ -209,9 +224,9 @@ export const formatNationalityDisplay = (value, fallback = '') => {
   if (!tokens.length) return fallback;
   return tokens
     .map((token) => {
-      const byId = NATIONALITY_OPTIONS.find((o) => o.id === token);
+      const byId = ALL_OPTIONS.find((o) => o.id === token);
       if (byId) return byId.name;
-      const byName = NATIONALITY_OPTIONS.find(
+      const byName = ALL_OPTIONS.find(
         (o) => o.name.toLowerCase() === token.toLowerCase()
       );
       return byName ? byName.name : token;

@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import './ProfileChipMultiSelect.css';
 
+const NONE = [];
+
 const normalizeTokens = (value) => {
   if (Array.isArray(value)) {
     return value.map((item) => String(item || '').trim()).filter(Boolean);
@@ -11,12 +13,21 @@ const normalizeTokens = (value) => {
   return [];
 };
 
+/** "Ukrainian (Українська)" -> label "Ukrainian", hint "Українська" */
+const splitName = (name) => {
+  const match = /^(.+?) \((.+)\)$/.exec(name);
+  return match ? { label: match[1], hint: match[2] } : { label: name, hint: '' };
+};
+
 export default function ProfileChipMultiSelect({
   id,
-  options = [],
-  value = [],
+  label,
+  options = NONE,
+  legacyOptions = NONE,
+  popularIds = NONE,
+  value = NONE,
   onChange,
-  placeholder = 'Select...',
+  placeholder = 'Search...',
   emptyRecordMsg = 'No options found',
   selectionLimit,
 }) {
@@ -24,32 +35,38 @@ export default function ProfileChipMultiSelect({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
 
-  const selectedIds = useMemo(() => normalizeTokens(value), [value]);
-
-  const selectedOptions = useMemo(
+  // `token` is the stored value; it may be an id or, in older profiles, a full name.
+  const selected = useMemo(
     () =>
-      selectedIds
-        .map((token) => {
-          const byId = options.find((o) => o.id === token);
-          if (byId) return byId;
-          const byName = options.find(
-            (o) => o.name.toLowerCase() === token.toLowerCase()
-          );
-          return byName || { id: token, name: token };
-        })
-        .filter(Boolean),
-    [selectedIds, options]
+      normalizeTokens(value).map((token) => {
+        const option =
+          options.find((o) => o.id === token) ||
+          options.find((o) => o.name.toLowerCase() === token.toLowerCase());
+        if (option) return { token, id: option.id, label: splitName(option.name).label };
+        // Retired options keep the full name: "English (Canada)" must not turn into "English".
+        const legacy = legacyOptions.find((o) => o.id === token);
+        return { token, id: token, label: legacy ? legacy.name : token };
+      }),
+    [value, options, legacyOptions]
   );
 
-  const filteredOptions = useMemo(() => {
+  const groups = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return options;
-    return options.filter(
-      (option) =>
-        option.name.toLowerCase().includes(q) ||
-        String(option.id).toLowerCase().includes(q)
-    );
-  }, [options, query]);
+    if (q) {
+      const items = options.filter((o) =>
+        `${o.name} ${o.id} ${o.keywords || ''}`.toLowerCase().includes(q)
+      );
+      return items.length ? [{ title: '', items }] : [];
+    }
+    if (!popularIds.length) return [{ title: '', items: options }];
+    return [
+      {
+        title: 'Popular',
+        items: popularIds.map((pid) => options.find((o) => o.id === pid)).filter(Boolean),
+      },
+      { title: 'All', items: options.filter((o) => !popularIds.includes(o.id)) },
+    ];
+  }, [options, popularIds, query]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -65,120 +82,116 @@ export default function ProfileChipMultiSelect({
     return () => document.removeEventListener('mousedown', onPointerDown);
   }, [open]);
 
-  const commit = (nextIds) => {
-    const limited =
-      typeof selectionLimit === 'number' && selectionLimit > 0
-        ? nextIds.slice(0, selectionLimit)
-        : nextIds;
-    onChange(limited);
+  const hasLimit = typeof selectionLimit === 'number' && selectionLimit > 0;
+  const limitReached = hasLimit && selected.length >= selectionLimit;
+
+  const removeOption = (optionId) => {
+    onChange(selected.filter((s) => s.id !== optionId).map((s) => s.token));
   };
 
   const toggleOption = (optionId) => {
-    if (selectedIds.includes(optionId)) {
-      commit(selectedIds.filter((id) => id !== optionId));
-      return;
+    if (selected.some((s) => s.id === optionId)) {
+      removeOption(optionId);
+    } else if (!limitReached) {
+      onChange([...selected.map((s) => s.token), optionId]);
     }
-    if (
-      typeof selectionLimit === 'number' &&
-      selectionLimit > 0 &&
-      selectedIds.length >= selectionLimit
-    ) {
-      return;
-    }
-    commit([...selectedIds, optionId]);
-  };
-
-  const removeOption = (optionId) => {
-    commit(selectedIds.filter((id) => id !== optionId));
   };
 
   return (
-    <div id={id} ref={rootRef} className={`profile-chip-ms${open ? ' is-open' : ''}`}>
-      <div
-        className="profile-chip-ms__control"
-        onClick={() => setOpen(true)}
+    <div ref={rootRef} className="profile-chip-ms">
+      <div className="profile-chip-ms__header">
+        <label htmlFor={id} className="profile-chip-ms__label">
+          {label}
+        </label>
+        <span className="profile-chip-ms__count" aria-live="polite">
+          {hasLimit ? `${selected.length} of ${selectionLimit}` : selected.length}
+        </span>
+      </div>
+
+      <input
+        id={id}
+        type="text"
+        className="profile-chip-ms__input"
         role="combobox"
         aria-expanded={open}
         aria-controls={`${id}-listbox`}
-      >
-        {selectedOptions.length > 0 ? (
-          <div className="profile-chip-ms__chips">
-            {selectedOptions.map((option) => (
-              <span key={option.id} className="profile-chip-ms__chip">
-                {option.name}
-                <button
-                  type="button"
-                  className="profile-chip-ms__chip-remove"
-                  aria-label={`Remove ${option.name}`}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    removeOption(option.id);
-                  }}
-                >
-                  ×
-                </button>
-              </span>
-            ))}
-          </div>
-        ) : null}
-        <input
-          type="text"
-          className="profile-chip-ms__input"
-          value={query}
-          placeholder={selectedOptions.length ? '' : placeholder}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            if (!open) setOpen(true);
-          }}
-          onFocus={() => setOpen(true)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') {
-              event.preventDefault();
-              if (filteredOptions[0]) {
-                toggleOption(filteredOptions[0].id);
-                setQuery('');
-              }
-            }
-            if (event.key === 'Escape') {
-              setOpen(false);
+        value={query}
+        placeholder={placeholder}
+        onChange={(event) => {
+          setQuery(event.target.value);
+          setOpen(true);
+        }}
+        onFocus={() => setOpen(true)}
+        onClick={() => setOpen(true)}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            if (query.trim() && groups[0]) {
+              toggleOption(groups[0].items[0].id);
               setQuery('');
             }
-          }}
-          autoComplete="off"
-        />
-      </div>
+          }
+          if (event.key === 'Escape') {
+            setOpen(false);
+            setQuery('');
+          }
+        }}
+        autoComplete="off"
+      />
+
+      {selected.length > 0 && (
+        <div className="profile-chip-ms__chips">
+          {selected.map((item) => (
+            <button
+              key={item.token}
+              type="button"
+              className="profile-chip-ms__chip"
+              aria-label={`Remove ${item.label}`}
+              onClick={() => removeOption(item.id)}
+            >
+              {item.label} <span aria-hidden="true">×</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       {open && (
-        <div className="profile-chip-ms__dropdown" id={`${id}-listbox`} role="listbox">
-          {filteredOptions.length === 0 ? (
+        <div
+          className="profile-chip-ms__dropdown"
+          id={`${id}-listbox`}
+          role="listbox"
+          aria-label={label}
+          aria-multiselectable="true"
+        >
+          {groups.length === 0 && (
             <div className="profile-chip-ms__empty">{emptyRecordMsg}</div>
-          ) : (
-            filteredOptions.map((option) => {
-              const checked = selectedIds.includes(option.id);
-              const disabled =
-                !checked &&
-                typeof selectionLimit === 'number' &&
-                selectionLimit > 0 &&
-                selectedIds.length >= selectionLimit;
-
-              return (
-                <label
-                  key={option.id}
-                  className={`profile-chip-ms__option${checked ? ' is-selected' : ''}${
-                    disabled ? ' is-disabled' : ''
-                  }`}
-                >
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    disabled={disabled}
-                    onChange={() => toggleOption(option.id)}
-                  />
-                  <span>{option.name}</span>
-                </label>
-              );
-            })
           )}
+          {groups.map((group) => (
+            <React.Fragment key={group.title}>
+              {group.title && <div className="profile-chip-ms__group">{group.title}</div>}
+              {group.items.map((option) => {
+                const isSelected = selected.some((s) => s.id === option.id);
+                const { label: optionLabel, hint } = splitName(option.name);
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    disabled={!isSelected && limitReached}
+                    className={`profile-chip-ms__option${isSelected ? ' is-selected' : ''}`}
+                    onClick={() => toggleOption(option.id)}
+                  >
+                    <span className="profile-chip-ms__option-label">{optionLabel}</span>
+                    <span className="profile-chip-ms__option-hint">{hint}</span>
+                    <span className="profile-chip-ms__check" aria-hidden="true">
+                      {isSelected ? '✓' : ''}
+                    </span>
+                  </button>
+                );
+              })}
+            </React.Fragment>
+          ))}
         </div>
       )}
     </div>
